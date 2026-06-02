@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Phoenix Clothing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+      font-family: 'Inter', sans-serif; 
+      font-size: 0.92rem;
+    }
+
+    body { background: #f5f5f5; color: #111; }
+
+    /* ---------------- HEADER BAR ---------------- */
+    .top-header {
+      width: 100%;
+      background: white;
+      padding: 0.8rem 2%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 20;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    /* SHOP BUTTON (same text, bolder, arrow adjusted) */
+    .shop-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .shop-arrow {
+      display: inline-block;
+      transition: transform 0.3s ease;
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+      position: relative;
+      top: 1px; /* move arrow down slightly to be more central */
+    }
+
+    .shop-arrow.rotate {
+      transform: rotate(180deg);
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 26px;
+      height: 26px;
+    }
+
+    .icon-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* BLACK HEADER LOGO */
+    .header-logo {
+      height: 40px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .header-logo.visible {
+      opacity: 1;
+    }
+
+    /* ---------------- MENU DROPDOWN ---------------- */
+    .menu-dropdown {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 100%;
+      background: white;
+      border-bottom: 1px solid #ddd;
+      padding: 1.2rem 2rem;
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 40;
+    }
+
+    .menu-dropdown a {
+      text-decoration: none;
+      color: #111;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .menu-dropdown.show {
+      display: flex;
+    }
+
+    /* ---------------- HERO ---------------- */
+    .hero { 
+      position: relative; 
+      width: 100%; 
+      height: 580px;
+      overflow: hidden; 
+      margin-top: 60px;
+    }
+
+    .hero video { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      object-position: center 2%;
+      display: block;
+      background: black;
+    }
+
+    .hero-overlay {
+      position: absolute; inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hero-logo-img {
+      width: 240px;
+      margin-top: 15px;
+      filter: drop-shadow(0 0 6px rgba(0,0,0,0.6));
+    }
+
+    .hero-text-block {
+      margin-top: auto;
+      margin-bottom: auto;
+      text-align: center;
+      color: white;
+      text-shadow: 0 0 10px rgba(0,0,0,0.7);
+    }
+
+    .hero-main-text { 
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtext { 
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      max-width: 700px;
+      line-height: 1.4;
+    }
+
+    /* ---------------- MAIN ---------------- */
+    main { 
+      max-width: 100%;
+      margin: auto; 
+      padding: 2rem 2%;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.4rem;
+      width: 100%;
+      margin-bottom: 3rem;
+    }
+
+    a.product-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .product-card {
+      background: white;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .product-image-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 130%;
+      background: #e5e5e5;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .product-image-wrapper img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s ease;
+    }
+
+    .product-image-main { opacity: 1; }
+    .product-image-hover { opacity: 0; }
+
+    .product-image-wrapper:hover .product-image-main { opacity: 0; }
+    .product-image-wrapper:hover .product-image-hover { opacity: 1; }
+
+    .product-name {
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      margin-top: 0.4rem;
+      text-transform: uppercase;
+      color: #111;
+    }
+
+    .product-colour {
+      color: #555;
+      font-size: 0.7rem;
+      font-weight: 400;
+      text-transform: capitalize;
+    }
+
+    .tracksuits-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.4rem;
+      width: 100%;
+      margin-bottom: 3rem;
+    }
+
+    .tracksuit-card {
+      background: white;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    footer {
+      background: #111;
+      color: white;
+      padding: 2rem 5%;
+      margin-top: 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      color: white;
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 400;
+    }
+
+    .footer-form input {
+      padding: 0.5rem;
+      border: none;
+      border-radius: 2px;
+      width: 70%;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .footer-form button {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: white;
+      color: #111;
+      cursor: pointer;
+      border-radius: 2px;
+      margin-left: 0.5rem;
+      font-weight: 600;
+    }
+  </style>
+
+  <script>
+    // FADE-IN BLACK LOGO WHEN HERO LOGO IS HIDDEN
+    window.addEventListener("scroll", () => {
+      const heroLogo = document.querySelector(".hero-logo-img");
+      const headerLogo = document.querySelector(".header-logo");
+
+      if (!heroLogo || !headerLogo) return;
+
+      const heroRect = heroLogo.getBoundingClientRect();
+
+      if (heroRect.bottom < 60) {
+        headerLogo.classList.add("visible");
+      } else {
+        const menuDropdown = document.getElementById("menuDropdown");
+        if (!menuDropdown || !menuDropdown.classList.contains("show")) {
+          headerLogo.classList.remove("visible");
+        }
+      }
+    });
+  </script>
+
+</head>
+
+<body>
+
+  <!-- ---------------- HEADER ---------------- -->
+  <div class="top-header">
+
+    <div class="header-left" id="menuArea">
+      <button class="shop-btn" id="menuBtn">
+        SHOP <span class="shop-arrow" id="shopArrow">˅</span>
+      </button>
+    </div>
+
+    <img src="Simple garffiti.png" class="header-logo" alt="Phoenix Logo">
+
+    <div class="header-right">
+      <button class="icon-btn">
+        <img src="search-icon.png" alt="Search">
+      </button>
+      <button class="icon-btn">
+        <img src="cart-icon.png" alt="Cart">
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ---------------- MENU DROPDOWN ---------------- -->
+  <div class="menu-dropdown" id="menuDropdown">
+    <a href="tops.html">Tops</a>
+    <a href="bottoms.html">Bottoms</a>
+    <a href="hoodies.html">Hoodies</a>
+    <a href="jackets.html">Jackets</a>
+    <a href="accessories.html">Accessories</a>
+  </div>
+
+  <!-- ---------------- HERO SECTION ---------------- -->
+  <header>
+    <div class="hero">
+      <video autoplay muted loop playsinline>
+        <source src="3727046-hd_1920_1080_30fps (1).mp4" type="video/mp4">
+      </video>
+
+      <div class="hero-overlay">
+        <img src="high quakSimple garffiti.png" alt="Phoenix Logo" class="hero-logo-img">
+        <div class="hero-text-block">
+          <div class="hero-main-text">DROP #2 OUT NOW</div>
+          <div class="hero-subtext">
+            SHOP V2 HOODIE AND TEES + NEW DESIGNS<br>
+            10% DISCOUNT FOR MEMBERS
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ---------------- MAIN CONTENT ---------------- -->
+  <main>
+
+    <h2 class="section-title">BESTSELLERS</h2>
+
+    <div class="product-grid">
+
+      <!-- PRODUCT 1 -->
+      <a href="product1.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT1-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT1-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 2 -->
+      <a href="product2.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT2-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT2-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 3 -->
+      <a href="product3.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT3-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT3-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 4 -->
+      <a href="product4.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT4-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT4-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 5 -->
+      <a href="product5.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT5-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT5-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 6 -->
+      <a href="product6.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT6-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT6-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 7 -->
+      <a href="product7.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT7-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT7-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 8 -->
+      <a href="product8.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT8-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT8-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 9 -->
+      <a href="product9.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT9-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT9-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+      <!-- PRODUCT 10 -->
+      <a href="product10.html" class="product-link">
+        <article class="product-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-PRODUCT10-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-PRODUCT10-HOVER.jpg" class="product-image-hover">
+          </div>
+          <div class="product-name">PRODUCT NAME HERE</div>
+          <div class="product-colour">colour here</div>
+        </article>
+      </a>
+
+    </div>
+
+    <h2 class="section-title">TRACKSUITS</h2>
+
+    <div class="tracksuits-row">
+
+      <!-- TRACKSUIT 1 -->
+      <a href="track1.html" class="product-link">
+        <article class="tracksuit-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-TRACK1-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-TRACK1-HOVER.jpg" class="product-image-hover">
+          </div>
+        </article>
+      </a>
+
+      <!-- TRACKSUIT 2 -->
+      <a href="track2.html" class="product-link">
+        <article class="tracksuit-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-TRACK2-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-TRACK2-HOVER.jpg" class="product-image-hover">
+          </div>
+        </article>
+      </a>
+
+      <!-- TRACKSUIT 3 -->
+      <a href="track3.html" class="product-link">
+        <article class="tracksuit-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-TRACK3-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-TRACK3-HOVER.jpg" class="product-image-hover">
+          </div>
+        </article>
+      </a>
+
+      <!-- TRACKSUIT 4 -->
+      <a href="track4.html" class="product-link">
+        <article class="tracksuit-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-TRACK4-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-TRACK4-HOVER.jpg" class="product-image-hover">
+          </div>
+        </article>
+      </a>
+
+      <!-- TRACKSUIT 5 -->
+      <a href="track5.html" class="product-link">
+        <article class="tracksuit-card">
+          <div class="product-image-wrapper">
+            <img src="YOUR-TRACK5-MAIN.jpg" class="product-image-main">
+            <img src="YOUR-TRACK5-HOVER.jpg" class="product-image-hover">
+          </div>
+        </article>
+      </a>
+
+    </div>
+
+  </main>
+
+  <script>
+    const menuArea = document.getElementById('menuArea');
+    const menuBtn = document.getElementById('menuBtn');
+    const menuDropdown = document.getElementById('menuDropdown');
+    const headerLogo = document.querySelector('.header-logo');
+    const shopArrow = document.getElementById('shopArrow');
+
+    function openMenu() {
+      menuDropdown.classList.add('show');
+      headerLogo.classList.add('visible');
+      shopArrow.classList.add('rotate');
+    }
+
+    function closeMenu() {
+      menuDropdown.classList.remove('show');
+      shopArrow.classList.remove('rotate');
+
+      const heroLogo = document.querySelector('.hero-logo-img');
+      if (heroLogo) {
+        const heroRect = heroLogo.getBoundingClientRect();
+        if (heroRect.bottom >= 60) {
+          headerLogo.classList.remove('visible');
+        }
+      }
+    }
+
+    // Hover near SHOP button
+    menuArea.addEventListener('mouseenter', openMenu);
+    menuArea.addEventListener('mouseleave', () => {
+      setTimeout(() => {
+        if (!menuDropdown.matches(':hover')) {
+          closeMenu();
+        }
+      }, 120);
+    });
+
+    // Hover on dropdown
+    menuDropdown.addEventListener('mouseenter', openMenu);
+    menuDropdown.addEventListener('mouseleave', closeMenu);
+
+    // Click to toggle as well
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menuDropdown.classList.contains('show')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    // Click anywhere else to close
+    document.addEventListener('click', (e) => {
+      if (!menuArea.contains(e.target) && !menuDropdown.contains(e.target)) {
+        if (menuDropdown.classList.contains('show')) {
+          closeMenu();
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
